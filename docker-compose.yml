@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: clinical_db
+    environment:
+      POSTGRES_USER: clinical_user
+      POSTGRES_PASSWORD: clinical_password
+      POSTGRES_DB: clinical_audit
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinical_user -d clinical_audit"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ml-service:
+    build:
+      context: ./ml-service
+    container_name: clinical_ml_service
+    ports:
+      - "8000:8000"
+    healthcheck:
+      # Use python directly to ping the health endpoint - no external dependencies like curl/wget needed
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  backend:
+    build:
+      context: ./backend
+    container_name: clinical_backend
+    ports:
+      - "8080:8080"
+    environment:
+      # These override the "localhost" defaults in your application.yml
+      # so Spring Boot knows to use Docker's internal DNS network
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/clinical_audit
+      - ML_SERVICE_BASE_URL=http://ml-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: clinical_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

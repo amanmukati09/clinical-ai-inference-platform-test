@@ -1,33 +1,21 @@
-# Python
+# Dependencies
+node_modules/
+.venv/
+env/
 __pycache__/
 *.pyc
-*.pyo
-.venv/
-*.egg-info/
-dist/
-.pytest_cache/
 
-# Data - never commit raw data
-data/raw/
-data/processed/
-
-# Java
+# Docker/Build
 target/
-*.class
-*.jar
-
-# Environment
-.env
-*.env.local
-
-# IDE
-.idea/
-.vscode/
-*.iml
-
-# Docker
-*.log
-
-# Node
-node_modules/
 .next/
+out/
+build/
+dist/
+
+# OS/IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Environment Variables
+.env

@@ -34,15 +34,18 @@ SCALER = None
 ENCODERS = None
 FEATURE_NAMES = None
 
-ARTIFACT_DIR = os.getenv(
-    "ARTIFACT_DIR",
-    "/home/aman/clinical-ai-platform/data/processed/artifacts"
-)
-MODEL_PATH = os.getenv(
-    "MODEL_PATH",
-    "/home/aman/clinical-ai-platform/ml-service/models/best_model.pt"
-)
+# ARTIFACT_DIR = os.getenv(
+#     "ARTIFACT_DIR",
+#     "/home/aman/clinical-ai-platform/data/processed/artifacts"
+# )
+# MODEL_PATH = os.getenv(
+#     "MODEL_PATH",
+#     "/home/aman/clinical-ai-platform/ml-service/models/best_model.pt"
+# )
 
+# Use relative paths. Since Docker's WORKDIR is /app, this looks in /app/models/
+MODEL_PATH = "models/mlp_model.pth"
+ARTIFACT_DIR = "models"
 
 @app.on_event("startup")
 def load_model():
